@@ -1,0 +1,50 @@
+---
+anta.tests.connectivity:
+  - VerifyReachability:
+      hosts:
+        - source: Management0
+          destination: 1.1.1.1
+          vrf: default
+        - source: Management0
+          destination: 8.8.8.8
+          vrf: default
+      filters:
+        tags: ['leaf']
+      result_overwrite:
+        categories:
+          - "Overwritten category 1"
+        description: "Test with overwritten description"
+        custom_field: "Test run by John Doe"
+
+# Load anta.tests.software
+anta.tests.software:
+  # Verifies the device is running one of the allowed EOS version.
+  - VerifyEOSVersion:
+      # List of allowed EOS versions.
+      versions:
+        - 4.25.4M
+        - 4.26.1F
+        - 4.33.5M
+
+# Load anta.tests.system
+anta.tests.system:
+  # Verifies the device uptime is higher than a value.
+  - VerifyUptime:
+      minimum: 1
+
+# Load anta.tests.configuration
+# anta.tests.configuration:
+#   - VerifyRunningConfigDiffs:
+
+anta.tests.interfaces:
+  - VerifyInterfaceDiscards:
+      interfaces:
+        - Ethernet1/1
+      ignored_interfaces:
+        - Vxlan1
+        - Loopback0
+  - VerifySVI:
+
+anta.tests.vxlan:
+  - VerifyVVTEPIPAddress:
+      vvtep_ip_address: 5.5.5.5

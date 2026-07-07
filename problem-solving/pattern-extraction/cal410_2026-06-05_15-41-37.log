@@ -1,0 +1,1304 @@
+=== SSH Session Log ===
+Host:       cal410
+User:       admin
+Command:    ssh admin@cal410
+Started:    2026-06-05 15:41:37
+================================
+
+arista-ssh-agent: Auth session has expired.
+arista-ssh-agent: To get a fresh auth session, run: 'arista-ssh login' on the cli
+Last login: Fri Jun  5 05:06:23 2026 from 10.95.69.73
+Welcome to DCS-7050SX3-48YC12 serial SSJ18142617
+- cleanme : Clean the flash of unnecessary files
+- getimage : Save the specified image from http://dist/ to flash:
+- minimal : Update flash:/startup-config to minimal configuration
+- minimal-vrf : Update flash:/startup-config to minimal configuration(management VRF)
+- owner : Show the current RDAM owner of this DUT
+- push : Save the running configuration to TFTP
+- pull : Retrieve the saved configuration from TFTP, save it to startup-config
+- getenv : Update fedora packages and optionally import user-defined config or rc files. 
+cal410#sh run sec| no --more
+! Command: show running-config
+! device: cal410 (DCS-7050SX3-48YC12, EOS-4.30.4M)
+!
+! boot system flash:/EOS-4.30.4M.swi
+!
+no aaa root
+aaa authentication policy local allow-nopassword-remote-login
+!
+username admin privilege 15 role network-admin nopassword
+!
+alias cleanme bash /mnt/flash/scripts/cleanme
+alias getenv bash /mnt/flash/scripts/getenv
+alias getimage bash /mnt/flash/scripts/getimage
+alias minimal bash /mnt/flash/scripts/minimal
+alias minimal-vrf bash /mnt/flash/scripts/minimal-vrf
+alias owner bash /mnt/flash/scripts/owner
+alias pull bash /mnt/flash/scripts/pull
+alias push bash /mnt/flash/scripts/push
+!
+ip igmp snooping vlan 406 member 224.0.1.129 interface Ethernet3
+ip igmp snooping vlan 406 member 224.0.1.129 interface Port-Channel1
+ip igmp snooping vlan 410 member 224.0.32.68 interface Port-Channel100
+ip igmp snooping vlan 410 member 224.0.32.69 interface Port-Channel100
+ip igmp snooping vlan 410 member 224.0.32.89 interface Port-Channel100
+ip igmp snooping vlan 410 member 224.0.32.90 interface Port-Channel100
+ip igmp snooping vlan 410 member 224.0.32.111 interface Port-Channel100
+ip igmp snooping vlan 410 member 224.0.33.240 interface Ethernet39
+ip igmp snooping vlan 410 member 224.0.33.241 interface Ethernet39
+ip igmp snooping vlan 410 member 224.0.33.243 interface Ethernet39
+ip igmp snooping vlan 410 member 224.0.33.244 interface Ethernet39
+ip igmp snooping vlan 410 member 224.0.33.245 interface Ethernet39
+ip igmp snooping vlan 410 member 224.0.33.247 interface Ethernet39
+ip igmp snooping vlan 410 member 233.72.75.96 interface Port-Channel100
+ip igmp snooping vlan 410 member 233.72.75.97 interface Port-Channel100
+ip igmp snooping vlan 410 member 239.20.255.0 interface Ethernet26
+!
+service routing protocols model multi-agent
+!
+queue-monitor length
+!
+hardware nat dynamic fragment disabled
+!
+hostname cal410
+!
+ptp mode e2etransparent
+!
+spanning-tree mode mstp
+spanning-tree mst pvst border
+spanning-tree mst 0 priority 4096
+!
+spanning-tree mst configuration
+   name AUR
+   revision 1
+!
+platform trident forwarding-table partition flexible exact-match 32768 l2-shared 98304 l3-shared 98304
+!
+system l1
+   unsupported speed action error
+   unsupported error-correction action error
+!
+clock timezone America/Chicago
+!
+vlan 70
+   name Wildwood_Prod_AUR
+!
+vlan 71
+   name Wildwood_Dev_AUR
+!
+vlan 208
+   name linux_management
+!
+vlan 212
+   name windows_management
+!
+vlan 400
+   name AUR_Backbone_Net
+!
+vlan 401
+   name AUR_Prod_Net
+!
+vlan 402
+   name AUR_ILO_Net
+!
+vlan 403
+   name AUR_Management_Net
+!
+vlan 404
+   name AUR_Development_Net
+!
+vlan 406
+   name AUR_PTP
+!
+vlan 410
+   name AUR_Multicast_Access_Net
+!
+vlan 411
+   name AUR_Corvil_Pull
+!
+vlan 448
+   name IEO_Production
+!
+vlan 451
+   name CME_GLINK_Order_Execution_Net
+!
+vlan 452
+   name CME_Glink_Server_Net2
+!
+vlan 457
+   name CME_MAN2_UEFI_Net
+!
+vlan 470
+   name AUR_Area0_Backbone
+!
+vlan 4094
+   name MLAG_Peer
+   trunk group mlag-peer
+!
+banner motd
+Welcome to DCS-7050SX3-48YC12 serial SSJ18142617
+- cleanme : Clean the flash of unnecessary files
+- getimage : Save the specified image from http://dist/ to flash:
+- minimal : Update flash:/startup-config to minimal configuration
+- minimal-vrf : Update flash:/startup-config to minimal configuration(management VRF)
+- owner : Show the current RDAM owner of this DUT
+- push : Save the running configuration to TFTP
+- pull : Retrieve the saved configuration from TFTP, save it to startup-config
+- getenv : Update fedora packages and optionally import user-defined config or rc files. 
+EOF
+!
+management api http-commands
+   protocol http
+   protocol unix-socket
+   no shutdown
+!
+aaa authorization exec default local
+aaa authorization commands all default local
+!
+interface Port-Channel1
+   description aur-08-088-a01
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 70-71,208,400-403,406,410,451,457
+   switchport mode trunk
+   mlag 1
+   ptp enable
+!
+interface Port-Channel3
+   description AURQFX5200-003
+   switchport trunk allowed vlan 70-71,208,212,400-404,406,410-411,448,451-452,457
+   switchport mode trunk
+   mlag 3
+!
+interface Port-Channel100
+   description MLAG Peer Link to AUR7050CX3-002
+   switchport mode trunk
+   switchport trunk group mlag-peer
+!
+interface Recirc-Channel1
+   no switchport
+   switchport recirculation features cpu-mirror
+!
+interface Ethernet1
+   description Meinberg microSync RX100 lan2
+   speed forced 10000full
+   switchport access vlan 406
+   ptp enable
+!
+interface Ethernet2
+   description AURSRVPRD162
+   speed forced 10000full
+   traffic-loopback source system device mac
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,410,452
+   switchport mode trunk
+   channel-group recirculation 1
+!
+interface Ethernet3
+   description AURSRVPRDCAN001
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406
+   switchport mode trunk
+   switchport dot1q ethertype 0x9100
+!
+interface Ethernet4
+   description AURSRVPRD164
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet5
+   description aursrvdevmay001
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 404,406,410
+   switchport mode trunk
+!
+interface Ethernet6
+   description aursrvdev20
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 404,406,410
+   switchport mode trunk
+!
+interface Ethernet7
+   description AURSRVDEVCAN001
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 404,406,410
+   switchport mode trunk
+!
+interface Ethernet8
+   description AURSRVDEV022
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 404,406,410
+   switchport mode trunk
+!
+interface Ethernet9
+   description AURSRVDEV026_Dev
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 404,406,410
+   switchport mode trunk
+!
+interface Ethernet10
+   description AURSRVPRD175
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet11
+   description AURSRVPRD176
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet12
+   description tdf_prod
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406
+   switchport mode trunk
+!
+interface Ethernet13
+   description AURSRVPRDDAC003
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,410,452
+   switchport mode trunk
+!
+interface Ethernet14
+   description AURSRVPRDCMB001
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,404,406,410
+   switchport mode trunk
+!
+interface Ethernet15
+   description AURSRVPRDCMB002
+   speed forced 10000full
+   switchport trunk native vlan 401
+   switchport trunk allowed vlan 401,406,410,452
+   switchport mode trunk
+!
+interface Ethernet16
+   speed forced 10000full
+!
+interface Ethernet17
+   description Uplink_AUR7050CX3-003_Et30
+   speed forced 10000full
+   channel-group 1 mode active
+!
+interface Ethernet18
+   speed forced 10000full
+   channel-group 1 mode active
+!
+interface Ethernet19
+   description AURSRVPRD180
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet20
+   description AURSRVPRD177
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet21
+   description AURSRVPRD182
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet22
+   description AURSRVPRD181
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet23
+   description AURSRVPRD183
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet24
+   description AURSRVPRD178
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet25
+   description AURSRVPRD179
+   speed forced 10000full
+   switchport trunk native vlan 406
+   switchport trunk allowed vlan 401,406,452
+   switchport mode trunk
+!
+interface Ethernet26
+   description AUR7280TAP002_ET10
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet27
+   description aursrvprdcan001_mcast
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet28
+   description aursrvprdcan001_CME
+   speed forced 10000full
+   switchport access vlan 452
+!
+interface Ethernet29
+   description aursrvdevcan001_ens2f0_mcast
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet30
+   description AURSRVPRD162_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet31
+   description AURSRVPRD164_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet32
+   description AURCORVIL002_MGMT2
+   speed forced 10000full
+   switchport access vlan 403
+!
+interface Ethernet33
+   description to Dead tap span
+   speed forced 10000full
+!
+interface Ethernet34
+   description AURSRVDEV026_Man
+   speed forced 10000full
+   switchport access vlan 208
+!
+interface Ethernet35
+   description AURSRVPRD175_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet36
+   description AURSRVPRD176_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet37
+   description tdf_server_mcast
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet38
+   description AURSRVDEV026_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet39
+   description AURSRVPRDDAC003_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet40
+   description TAP_SPANS_7280_et33
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet41
+   description AURSRVPRDCMB001_port2
+   speed forced 10000full
+   switchport trunk native vlan 410
+   switchport trunk allowed vlan 410,452
+   switchport mode trunk
+!
+interface Ethernet42
+   description AURSRVPRDCMB002_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet43
+   description AURSRVPRD180_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet44
+   description AURSRVPRD177_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet45
+   description AURSRVPRD182_MCAST
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet46
+   description Uplink_AURQFX5200-003
+   channel-group 3 mode active
+!
+interface Ethernet47
+   description MLAG Peer-Link Member to AUR7050CX3-002
+   speed forced 10000full
+   channel-group 100 mode active
+!
+interface Ethernet48
+   description MLAG Peer-Link Member to AUR7050CX3-002
+   speed forced 10000full
+   channel-group 100 mode active
+!
+interface Ethernet49/1
+   description AURSRVPRD181_MCAST
+   speed forced 25gfull
+   switchport access vlan 410
+!
+interface Ethernet49/2
+!
+interface Ethernet49/3
+!
+interface Ethernet49/4
+!
+interface Ethernet50/1
+   description AURSRVPRDCMB003_MCAST
+   speed forced 25gfull
+   switchport access vlan 410
+!
+interface Ethernet50/2
+!
+interface Ethernet50/3
+!
+interface Ethernet50/4
+!
+interface Ethernet51/1
+   description AURSRVPRDCMB003
+   speed forced 25gfull
+   switchport trunk allowed vlan 401,452
+   switchport mode trunk
+!
+interface Ethernet51/2
+!
+interface Ethernet51/3
+!
+interface Ethernet51/4
+!
+interface Ethernet52/1
+   description P2P_CME_GLK-1405-OldEt48
+   speed forced 10000full
+   switchport access vlan 410
+!
+interface Ethernet52/2
+!
+interface Ethernet52/3
+!
+interface Ethernet52/4
+!
+interface Ethernet53/1
+   description AURSRVPRD178_MCAST
+   speed forced 25gfull
+   switchport access vlan 410
+!
+interface Ethernet53/2
+!
+interface Ethernet53/3
+!
+interface Ethernet53/4
+!
+interface Ethernet54/1
+   description AURSRVPRD179_MCAST
+   speed forced 25gfull
+   switchport access vlan 410
+!
+interface Ethernet54/2
+!
+interface Ethernet54/3
+!
+interface Ethernet54/4
+!
+interface Ethernet55/1
+   description AUR7280TAP001_ET14_PTP
+   speed forced 10000full
+   switchport access vlan 406
+!
+interface Ethernet55/2
+!
+interface Ethernet55/3
+!
+interface Ethernet55/4
+!
+interface Ethernet56/1
+   description aur3048t001
+   speed forced 10000full
+   switchport trunk allowed vlan 208,212,400,402-403,406,457
+   switchport mode trunk
+!
+interface Ethernet56/2
+!
+interface Ethernet56/3
+!
+interface Ethernet56/4
+!
+interface Ethernet57/1
+   description aur3048t003
+   speed forced 10000full
+   switchport trunk allowed vlan 208,400,402-403,406,457
+   switchport mode trunk
+!
+interface Ethernet57/2
+!
+interface Ethernet57/3
+!
+interface Ethernet57/4
+!
+interface Ethernet58/1
+   description aur7280tap001_et51
+   speed forced 40gfull
+   no switchport
+   ip address 10.254.254.121/31
+   ip ospf cost 10
+   ip ospf network point-to-point
+   pim ipv4 sparse-mode
+!
+interface Ethernet59/1
+   description TNS_PEER
+   speed forced 10000full
+   no switchport
+   ip address 169.254.128.132/31
+   ip nat source dynamic access-list TNS_IEO_NAT_ACCESS pool TNS_IEO_NAT_ACCESS
+   ip nat source dynamic access-list TNS_NAT_ACCESS pool TNS_NAT_ACCESS
+!
+interface Ethernet59/2
+!
+interface Ethernet59/3
+!
+interface Ethernet59/4
+!
+interface Ethernet60/1
+   description P2P_CME_CERT01-5048
+   no switchport
+   ip address 10.248.16.107/31
+   ip igmp version 2
+   ip igmp static-group 224.0.25.126
+   ip nat source dynamic access-list CME_CERT_NAT_Access pool CME_CERT_NAT_Access
+   pim ipv4 sparse-mode
+!
+interface Loopback0
+   ip address 10.20.0.2/32
+!
+interface Loopback100
+   description PIM Anycast-RP
+   ip address 10.20.0.5/32
+!
+interface Management1
+   ip address 10.81.117.76/22
+!
+interface Vlan70
+   description Wildwood_Prod_AUR
+   ip address 10.20.70.1/24
+   ip helper-address 192.168.152.10
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+   ip virtual-router address 10.20.70.5
+!
+interface Vlan71
+   description Wildwood_Dev_AUR
+   ip address 10.20.71.1/24
+   ip helper-address 192.168.152.10
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+   ip virtual-router address 10.20.71.5
+!
+interface Vlan208
+   description linux_management
+   ip address 10.20.208.1/22
+   ip helper-address 192.168.158.192
+   pim ipv4 sparse-mode
+   ip virtual-router address 10.20.208.5
+!
+interface Vlan212
+   description windows_management
+   ip address 10.20.212.1/24
+   ip helper-address 192.168.152.10
+   pim ipv4 sparse-mode
+   ip virtual-router address 10.20.212.5
+!
+interface Vlan400
+   description AUR_Area20_Backbone
+   ip address 10.20.1.1/24
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+   ip virtual-router address 10.20.1.5
+!
+interface Vlan401
+   description AUR_Prod_Net
+   ip address 10.20.151.1/24
+   ip helper-address 192.168.152.10
+   ip igmp static-group 226.3.40.1
+   ip access-group BLOCK_ALL_DEV_SOURCES_TO_LOCAL_PROD out
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+   ip virtual-router address 10.20.151.5
+!
+interface Vlan402
+   description AUR_ILO_Net
+   ip address 10.20.165.1/24
+   ip helper-address 192.168.152.10
+   pim ipv4 sparse-mode
+   ip virtual-router address 10.20.165.5
+!
+interface Vlan403
+   description AUR_Management_Net
+   ip address 10.20.158.1/24
+   ip helper-address 192.168.158.192
+   pim ipv4 sparse-mode
+   ip virtual-router address 10.20.158.5
+!
+interface Vlan404
+   description AUR_Development_Net
+   ip address 10.20.161.1/24
+   ip helper-address 192.168.152.10
+   ip access-group BLOCK_LOCAL_DEV_FILTER in
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+   ip virtual-router address 10.20.161.5
+!
+interface Vlan406
+   description AUR_PTP
+   ip address 10.20.156.1/24
+   ip helper-address 192.168.152.10
+   ip igmp version 2
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+   ip virtual-router address 10.20.156.5
+!
+interface Vlan410
+   description AUR_Multicast_Access_Net
+   ip address 10.20.155.1/24
+   ip helper-address 192.168.152.10
+   ip igmp version 2
+   ip igmp static-group 224.0.31.1
+   ip igmp static-group 224.0.31.2
+   ip igmp static-group 224.0.31.3
+   ip igmp static-group 224.0.31.4
+   ip igmp static-group 224.0.31.7
+   ip igmp static-group 224.0.31.8
+   ip igmp static-group 224.0.31.9
+   ip igmp static-group 224.0.31.10
+   ip igmp static-group 224.0.31.22
+   ip igmp static-group 224.0.31.23
+   ip igmp static-group 224.0.31.24
+   ip igmp static-group 224.0.31.25
+   ip igmp static-group 224.0.31.28
+   ip igmp static-group 224.0.31.29
+   ip igmp static-group 224.0.31.30
+   ip igmp static-group 224.0.31.31
+   ip igmp static-group 224.0.31.43
+   ip igmp static-group 224.0.31.44
+   ip igmp static-group 224.0.31.45
+   ip igmp static-group 224.0.31.46
+   ip igmp static-group 224.0.31.49
+   ip igmp static-group 224.0.31.50
+   ip igmp static-group 224.0.31.51
+   ip igmp static-group 224.0.31.52
+   ip igmp static-group 224.0.31.64
+   ip igmp static-group 224.0.31.65
+   ip igmp static-group 224.0.31.68
+   ip igmp static-group 224.0.31.69
+   ip igmp static-group 224.0.31.70
+   ip igmp static-group 224.0.31.85
+   ip igmp static-group 224.0.31.86
+   ip igmp static-group 224.0.31.89
+   ip igmp static-group 224.0.31.90
+   ip igmp static-group 224.0.31.91
+   ip igmp static-group 224.0.31.106
+   ip igmp static-group 224.0.31.107
+   ip igmp static-group 224.0.31.110
+   ip igmp static-group 224.0.31.111
+   ip igmp static-group 224.0.31.112
+   ip igmp static-group 224.0.31.130
+   ip igmp static-group 224.0.31.131
+   ip igmp static-group 224.0.31.132
+   ip igmp static-group 224.0.31.133
+   ip igmp static-group 224.0.31.134
+   ip igmp static-group 224.0.31.135
+   ip igmp static-group 224.0.31.151
+   ip igmp static-group 224.0.31.152
+   ip igmp static-group 224.0.31.153
+   ip igmp static-group 224.0.31.154
+   ip igmp static-group 224.0.31.155
+   ip igmp static-group 224.0.31.156
+   ip igmp static-group 224.0.31.172
+   ip igmp static-group 224.0.31.173
+   ip igmp static-group 224.0.31.174
+   ip igmp static-group 224.0.31.175
+   ip igmp static-group 224.0.31.176
+   ip igmp static-group 224.0.31.177
+   ip igmp static-group 224.0.31.192
+   ip igmp static-group 224.0.31.193
+   ip igmp static-group 224.0.31.202
+   ip igmp static-group 224.0.31.203
+   ip igmp static-group 224.0.31.212
+   ip igmp static-group 224.0.31.213
+   ip igmp static-group 224.0.32.1
+   ip igmp static-group 224.0.32.2
+   ip igmp static-group 224.0.32.3
+   ip igmp static-group 224.0.32.4
+   ip igmp static-group 224.0.32.7
+   ip igmp static-group 224.0.32.8
+   ip igmp static-group 224.0.32.9
+   ip igmp static-group 224.0.32.10
+   ip igmp static-group 224.0.32.22
+   ip igmp static-group 224.0.32.23
+   ip igmp static-group 224.0.32.30
+   ip igmp static-group 224.0.32.31
+   ip igmp static-group 224.0.32.43
+   ip igmp static-group 224.0.32.44
+   ip igmp static-group 224.0.32.51
+   ip igmp static-group 224.0.32.52
+   ip igmp static-group 224.0.32.64
+   ip igmp static-group 224.0.32.65
+   ip igmp static-group 224.0.32.68
+   ip igmp static-group 224.0.32.69
+   ip igmp static-group 224.0.32.70
+   ip igmp static-group 224.0.32.85
+   ip igmp static-group 224.0.32.86
+   ip igmp static-group 224.0.32.89
+   ip igmp static-group 224.0.32.90
+   ip igmp static-group 224.0.32.91
+   ip igmp static-group 224.0.32.106
+   ip igmp static-group 224.0.32.107
+   ip igmp static-group 224.0.32.110
+   ip igmp static-group 224.0.32.111
+   ip igmp static-group 224.0.32.112
+   ip igmp static-group 224.0.32.130
+   ip igmp static-group 224.0.32.131
+   ip igmp static-group 224.0.32.132
+   ip igmp static-group 224.0.32.133
+   ip igmp static-group 224.0.32.134
+   ip igmp static-group 224.0.32.135
+   ip igmp static-group 224.0.32.151
+   ip igmp static-group 224.0.32.152
+   ip igmp static-group 224.0.32.172
+   ip igmp static-group 224.0.32.173
+   ip igmp static-group 224.0.32.192
+   ip igmp static-group 224.0.32.193
+   ip igmp static-group 224.0.32.202
+   ip igmp static-group 224.0.32.203
+   ip igmp static-group 224.0.32.212
+   ip igmp static-group 224.0.32.213
+   ip igmp static-group 224.0.33.240
+   ip igmp static-group 224.0.33.241
+   ip igmp static-group 224.0.33.243
+   ip igmp static-group 224.0.33.244
+   ip igmp static-group 224.0.33.245
+   ip igmp static-group 224.0.33.247
+   ip igmp static-group 233.72.75.1
+   ip igmp static-group 233.72.75.2
+   ip igmp static-group 233.72.75.3
+   ip igmp static-group 233.72.75.4
+   ip igmp static-group 233.72.75.7
+   ip igmp static-group 233.72.75.8
+   ip igmp static-group 233.72.75.9
+   ip igmp static-group 233.72.75.10
+   ip igmp static-group 233.72.75.18
+   ip igmp static-group 233.72.75.19
+   ip igmp static-group 233.72.75.20
+   ip igmp static-group 233.72.75.21
+   ip igmp static-group 233.72.75.22
+   ip igmp static-group 233.72.75.23
+   ip igmp static-group 233.72.75.24
+   ip igmp static-group 233.72.75.25
+   ip igmp static-group 233.72.75.29
+   ip igmp static-group 233.72.75.30
+   ip igmp static-group 233.72.75.33
+   ip igmp static-group 233.72.75.34
+   ip igmp static-group 233.72.75.35
+   ip igmp static-group 233.72.75.64
+   ip igmp static-group 233.72.75.65
+   ip igmp static-group 233.72.75.66
+   ip igmp static-group 233.72.75.67
+   ip igmp static-group 233.72.75.84
+   ip igmp static-group 233.72.75.87
+   ip igmp static-group 233.72.75.88
+   ip igmp static-group 233.72.75.96
+   ip igmp static-group 233.72.75.97
+   ip igmp static-group 239.20.255.0
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+   ip virtual-router address 10.20.155.5
+!
+interface Vlan411
+   description AUR_Corvil_Pull
+   ip address 10.20.154.1/24
+   ip helper-address 192.168.152.10
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+   ip virtual-router address 10.20.154.5
+!
+interface Vlan448
+   description IEO_Production
+   ip address 10.20.48.1/24
+   ip helper-address 192.168.152.10
+   pim ipv4 sparse-mode
+   ip virtual-router address 10.20.48.5
+!
+interface Vlan451
+   description CME_GLINK_1404_WW
+   ip address 172.17.26.253/26
+   ip helper-address 192.168.152.10
+   pim ipv4 sparse-mode
+   ip virtual-router address 172.17.26.193
+!
+interface Vlan452
+   description CME_Glink_Server_Net2
+   ip address 172.17.124.1/24
+   ip helper-address 192.168.152.10
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+   ip virtual-router address 172.17.124.5
+!
+interface Vlan457
+   description CME_MAN2_UEFI_Net
+   ip address 10.20.157.1/24
+   ip helper-address 192.168.158.192
+   pim ipv4 sparse-mode
+   ip virtual-router address 10.20.157.5
+!
+interface Vlan470
+   description AUR_Area0_Backbone
+   ip address 10.20.170.1/24
+   ip ospf cost 5
+   ip ospf network point-to-point
+   pim ipv4 sparse-mode
+   pim ipv4 dr-priority 100
+!
+interface Vlan4094
+   description MLAG_Peer
+   no autostate
+   ip address 10.0.254.0/31
+!
+event-handler cli-bootstrap
+   trigger on-boot
+   action bash /mnt/flash/scripts/clibootstrap
+!
+ip virtual-router mac-address 02:1c:73:01:02:20
+!
+ip access-list BLOCK_ALL_DEV_SOURCES_TO_LOCAL_PROD
+   counters per-entry
+   1 remark APPLY ONLY: PROD VLAN interface(s) OUT direction
+   2 remark Purpose: Block ANY DEV source (any site) from reaching THIS office's local PROD VLAN(s)
+   10 remark RIV_DEV
+   11 deny ip 192.168.4.0/24 any
+   12 deny ip 192.168.44.0/24 any
+   13 deny ip 192.168.170.0/24 any
+   14 deny ip 10.10.161.0/24 any
+   15 deny ip 10.10.162.0/24 any
+   16 deny ip 10.10.164.0/24 any
+   17 deny ip 10.10.168.0/22 any
+   18 deny ip 10.10.187.0/24 any
+   20 remark TLX_DEV
+   21 deny ip 192.168.161.0/24 any
+   30 remark AUR_DEV
+   31 deny ip 10.20.161.0/24 any
+   110 remark NY4_DEV
+   111 deny ip 10.4.161.0/24 any
+   120 remark NY5_DEV
+   121 deny ip 10.5.161.0/24 any
+   130 remark NY3_DEV
+   131 deny ip 10.33.161.0/24 any
+   999 permit ip any any
+!
+ip access-list BLOCK_LOCAL_DEV_FILTER
+   counters per-entry
+   1 remark APPLY ONLY: DEV VLAN interface(s) IN direction
+   2 remark Purpose A: Block LOCAL DEV from PUBLISHING multicast (UDP) to exchange and internal ranges
+   3 remark Purpose B: Block LOCAL DEV from sending to ANY prod subnet (any site)
+   10 remark EXEMPT: link local multicast - network control-plane block using UDP for transport
+   11 remark EXEMPT: link local multicast control-plane protocols NOT using UDP for transport will match 999 permit ip any any
+   12 permit udp any 224.0.0.0/24
+   20 remark ALLOW: approved DEV multicast publish range
+   21 permit udp any 226.20.254.0/24
+   30 remark DENY: publishing on exchange and internal multicast ranges
+   31 deny udp any 224.0.0.0/8
+   32 deny udp any 226.0.0.0/8
+   100 remark RIV_PROD
+   101 deny ip any 192.168.3.0/24
+   102 deny ip any 10.10.151.0/24
+   110 remark TLX_PROD
+   111 deny ip any 192.168.151.0/24
+   120 remark AUR_PROD
+   121 deny ip any 10.20.151.0/24
+   200 remark NY4_PROD
+   201 deny ip any 10.4.151.0/24
+   210 remark NY5_PROD
+   211 deny ip any 10.5.151.0/24
+   220 remark NY3_PROD
+   221 deny ip any 10.33.151.0/24
+   999 permit ip any any
+!
+ip access-list CME_CERT_NAT_Access
+   10 permit ip 10.20.161.0/24 any
+   15 permit ip 10.10.162.0/24 any
+   20 permit ip 10.10.161.0/24 any
+   30 permit ip 192.168.4.0/24 any
+   40 permit ip 10.4.161.0/24 any
+   50 permit ip 192.168.161.0/24 any
+   60 permit ip 10.10.236.0/24 any
+   70 permit ip 10.10.237.0/24 any
+   80 permit ip 172.18.3.0/24 any
+   90 permit ip 10.10.121.0/24 any
+   100 permit ip 172.1.1.0/25 any
+   110 permit ip 172.1.1.128/25 any
+   120 permit ip 10.20.70.0/24 any
+   130 permit ip 10.20.71.0/24 any
+   140 permit ip 10.10.168.0/22 any
+   150 permit ip 10.10.122.0/24 any
+   160 permit ip 10.10.123.0/24 any
+   170 permit ip 10.10.124.0/24 any
+!
+ip access-list TNS_IEO_NAT_ACCESS
+   counters per-entry
+   10 permit ip 192.168.3.0/24 10.180.0.192/29
+   20 permit ip 192.168.5.0/24 10.180.0.192/29
+   30 permit ip 192.168.4.0/24 10.180.0.192/29
+   40 permit ip 192.168.8.0/24 10.180.0.192/29
+   50 permit ip 192.168.16.0/24 10.180.0.192/29
+   60 permit ip 192.168.74.0/24 10.180.0.192/29
+   70 permit ip 192.168.170.0/24 10.180.0.192/29
+   80 permit ip 10.10.70.0/24 10.180.0.192/29
+   90 permit ip 10.10.89.0/24 10.180.0.192/29
+   100 permit ip 192.168.168.0/24 10.180.0.192/29
+   110 permit ip 192.168.17.0/24 10.180.0.192/29
+   120 permit ip 10.10.151.0/24 10.180.0.192/29
+   130 permit ip 10.10.208.0/24 10.180.0.192/29
+   140 permit ip 10.4.196.0/24 10.180.0.192/29
+   150 permit ip 192.168.6.0/24 10.180.0.192/29
+   160 permit ip 192.168.151.0/24 10.180.0.192/29
+!
+ip access-list TNS_NAT_ACCESS
+   counters per-entry
+   10 permit ip 192.168.3.0/24 199.88.171.208/28
+   15 permit ip 192.168.3.0/24 199.88.171.224/28
+   19 permit ip 192.168.3.0/24 any
+   20 permit ip 192.168.5.0/24 199.88.171.208/28
+   25 permit ip 192.168.5.0/24 199.88.171.224/28
+   29 permit ip 192.168.5.0/24 any
+   30 permit ip 192.168.4.0/24 199.88.171.208/28
+   35 permit ip 192.168.4.0/24 199.88.171.224/28
+   39 permit ip 192.168.4.0/24 any
+   40 permit ip 192.168.8.0/24 199.88.171.208/28
+   45 permit ip 192.168.8.0/24 199.88.171.224/28
+   49 permit ip 192.168.8.0/24 any
+   50 permit ip 192.168.16.0/24 199.88.171.208/28
+   55 permit ip 192.168.16.0/24 199.88.171.224/28
+   59 permit ip 192.168.16.0/24 any
+   60 permit ip 192.168.74.0/24 199.88.171.208/28
+   65 permit ip 192.168.74.0/24 199.88.171.224/28
+   69 permit ip 192.168.74.0/24 any
+   70 permit ip 192.168.170.0/24 199.88.171.208/28
+   75 permit ip 192.168.170.0/24 199.88.171.224/28
+   79 permit ip 192.168.170.0/24 any
+   80 permit ip 10.10.70.0/24 199.88.171.208/28
+   85 permit ip 10.10.70.0/24 199.88.171.224/28
+   89 permit ip 10.10.70.0/24 any
+   90 permit ip 10.10.89.0/24 199.88.171.208/28
+   95 permit ip 10.10.89.0/24 199.88.171.224/28
+   99 permit ip 10.10.89.0/24 any
+   100 permit ip 192.168.168.0/24 199.88.171.208/28
+   105 permit ip 192.168.168.0/24 199.88.171.224/28
+   109 permit ip 192.168.168.0/24 any
+   110 permit ip 192.168.17.0/24 199.88.171.208/28
+   115 permit ip 192.168.17.0/24 199.88.171.224/28
+   119 permit ip 192.168.17.0/24 any
+   120 permit ip 10.10.151.0/24 199.88.171.208/28
+   125 permit ip 10.10.151.0/24 199.88.171.224/28
+   129 permit ip 10.10.151.0/24 any
+   130 permit ip 10.10.208.0/24 199.88.171.208/28
+   135 permit ip 10.10.208.0/24 199.88.171.224/28
+   139 permit ip 10.10.208.0/24 any
+   140 permit ip 10.4.196.0/24 199.88.171.208/28
+   145 permit ip 10.4.196.0/24 199.88.171.224/28
+   149 permit ip 10.4.196.0/24 any
+   150 permit ip 192.168.6.0/24 199.88.171.208/28
+   155 permit ip 192.168.6.0/24 199.88.171.224/28
+   159 permit ip 192.168.6.0/24 any
+   160 permit ip 192.168.151.0/24 199.88.171.208/28
+   165 permit ip 192.168.151.0/24 199.88.171.224/28
+   169 permit ip 192.168.151.0/24 any
+!
+ip access-list standard RPACL-CME-Glink1405B-DR
+   1 remark Purpose: RP to Group Mappings - DR Operation if AUR7050CX3 used for BGP/PIM to GLink1405-B
+   2 remark APPLY: During DR Operation - Remove only seq 9 deny any - for RP to Group Mapping to take effect
+   9 deny any
+   10 permit 224.0.27.0/24
+   20 permit 224.0.32.0/24
+   30 permit 224.0.34.0/24
+   40 permit 233.72.75.64/26
+   50 permit 233.119.160.64/26
+   999 deny any
+!
+ip routing
+!
+ip prefix-list CME_CERT_BGP_IN
+   seq 10 permit 69.50.112.0/25
+   seq 15 permit 69.50.112.128/25
+   seq 20 permit 69.50.112.254/32
+   seq 25 permit 69.50.113.0/25
+   seq 30 permit 69.50.113.128/25
+   seq 35 permit 69.50.113.254/32
+   seq 40 permit 69.50.114.0/25
+   seq 45 permit 69.50.114.128/25
+   seq 50 permit 69.50.114.254/32
+   seq 55 permit 128.177.22.32/28
+   seq 60 permit 164.74.123.115/32
+   seq 65 permit 164.74.123.116/32
+   seq 70 permit 164.74.123.120/32
+   seq 75 permit 164.74.123.203/32
+   seq 80 permit 164.74.123.205/32
+   seq 85 permit 164.74.124.0/25
+   seq 90 permit 164.74.124.128/25
+   seq 95 permit 208.112.208.0/24
+   seq 100 permit 208.112.209.0/24
+   seq 105 permit 208.112.212.0/24
+   seq 110 permit 208.112.213.0/24
+   seq 115 permit 208.112.216.0/24
+   seq 120 permit 208.112.217.0/24
+   seq 125 permit 208.112.224.0/24
+   seq 130 permit 208.112.225.0/24
+   seq 135 permit 208.112.228.0/24
+   seq 140 permit 208.112.229.0/24
+   seq 145 permit 208.112.232.0/24
+   seq 150 permit 208.112.233.0/24
+!
+ip prefix-list CME_CERT_BGP_OUT
+   seq 10 permit 10.248.55.0/27
+!
+ip prefix-list CME_CERT_eBGP_NEIGHBOR
+   seq 10 permit 10.248.16.106/32
+!
+ip prefix-list GLINK_B_1405_IN
+   seq 10 permit 66.54.251.192/27
+   seq 20 permit 66.54.251.236/32
+   seq 30 permit 69.50.119.0/24
+   seq 40 permit 128.177.22.32/28
+   seq 50 permit 167.204.41.0/24
+   seq 60 permit 167.204.41.29/32
+   seq 70 permit 167.204.41.33/32
+   seq 80 permit 167.204.41.87/32
+   seq 90 permit 205.209.211.0/24
+   seq 100 permit 205.209.212.0/24
+   seq 110 permit 205.209.213.0/24
+   seq 120 permit 205.209.214.0/24
+   seq 130 permit 209.133.24.0/25
+!
+ip prefix-list GLINK_B_1405_OUT
+   seq 10 permit 172.17.16.96/27
+   seq 20 permit 172.17.26.192/26
+   seq 30 permit 172.17.88.0/26
+   seq 40 permit 172.17.124.0/24
+!
+ip prefix-list GLINK_B_1405_eBGP_NEIGHBOR
+   seq 10 permit 172.17.5.92/32
+!
+ip prefix-list STATIC_TO_OSPF
+   seq 10 permit 172.17.125.0/24
+!
+ip prefix-list TNS_IN
+   seq 10 permit 204.14.5.0/24
+   seq 20 permit 199.88.171.160/28
+   seq 30 permit 199.88.171.224/28
+   seq 40 permit 199.88.171.240/28
+   seq 50 permit 172.30.105.96/28
+   seq 60 permit 199.88.171.208/28
+   seq 70 permit 172.30.72.176/32
+   seq 80 permit 10.180.0.192/29
+!
+ip prefix-list TNS_OUT
+   !! seq 10 is for TNS_ACCESS
+   !! seq 20 is for TNS_IEO_AUR
+   seq 10 permit 172.30.72.192/29
+   seq 20 permit 172.29.51.16/28
+!
+ip prefix-list TNS_eBGP_NEIGHBOR
+   seq 10 permit 169.254.128.133/32
+!
+mlag configuration
+   domain-id PTP-LAB-TOP
+   local-interface Vlan4094
+   peer-address 10.0.254.1
+   peer-address heartbeat 10.81.117.77
+   peer-link Port-Channel100
+!
+ip route 10.19.0.0/16 10.81.116.1
+ip route 10.64.0.0/16 10.81.116.1
+ip route 10.80.0.0/12 10.81.116.1
+ip route 10.100.0.0/16 10.81.116.1
+ip route 10.224.0.0/16 10.81.116.1
+ip route 10.240.0.0/13 10.81.116.1
+ip route 172.16.0.0/12 10.81.116.1
+!
+ip nat pool CME_CERT_NAT_Access prefix-length 27  
+   range 10.248.55.10 10.248.55.30
+!
+ip nat pool TNS_IEO_NAT_ACCESS prefix-length 28  
+   range 172.29.51.17 172.29.51.30
+!
+ip nat pool TNS_NAT_ACCESS prefix-length 29  
+   range 172.30.72.193 172.30.72.197
+!
+ntp server ntp.aristanetworks.com
+!
+route-map BGP_TO_OSPF permit 10
+   match ip address prefix-list GLINK_B_1405_IN
+   match ip next-hop prefix-list GLINK_B_1405_eBGP_NEIGHBOR
+!
+route-map BGP_TO_OSPF permit 20
+   match ip address prefix-list TNS_IN
+   match ip next-hop prefix-list TNS_eBGP_NEIGHBOR
+!
+route-map BGP_TO_OSPF permit 30
+   match ip address prefix-list CME_CERT_BGP_IN
+   match ip next-hop prefix-list CME_CERT_eBGP_NEIGHBOR
+!
+route-map BGP_TO_OSPF deny 999
+!
+route-map CME_CERT_BGP_IN permit 10
+   match ip address prefix-list CME_CERT_BGP_IN
+!
+route-map CME_CERT_BGP_OUT permit 10
+   match ip address prefix-list CME_CERT_BGP_OUT
+!
+route-map GLINK_B_1405_IN permit 10
+   match ip address prefix-list GLINK_B_1405_IN
+!
+route-map GLINK_B_1405_OUT permit 10
+   match ip address prefix-list GLINK_B_1405_OUT
+!
+route-map IBGP_OUT deny 999
+!
+route-map STATIC_TO_OSPF permit 10
+   match ip address prefix-list STATIC_TO_OSPF
+!
+route-map TNS_IN permit 10
+   match ip address prefix-list TNS_IN
+!
+route-map TNS_OUT permit 10
+   match ip address prefix-list TNS_OUT
+!
+router bgp 1000
+   router-id 10.20.0.2
+   distance bgp 20 20 20
+   neighbor 10.20.0.3 remote-as 1000
+   neighbor 10.20.0.3 next-hop-self
+   neighbor 10.20.0.3 update-source Loopback0
+   neighbor 10.20.0.3 description cal411 (iBGP)
+   neighbor 10.20.0.3 route-map IBGP_OUT out
+   neighbor 10.248.16.106 remote-as 40456
+   neighbor 10.248.16.106 local-as 64730 no-prepend replace-as
+   neighbor 10.248.16.106 description CME-Cert
+   neighbor 10.248.16.106 timers 10 30
+   neighbor 10.248.16.106 route-map CME_CERT_BGP_IN in
+   neighbor 10.248.16.106 route-map CME_CERT_BGP_OUT out
+   neighbor 169.254.128.133 remote-as 18983
+   neighbor 169.254.128.133 local-as 65245 no-prepend replace-as
+   neighbor 169.254.128.133 description TNS
+   neighbor 169.254.128.133 timers 10 30
+   neighbor 169.254.128.133 route-map TNS_IN in
+   neighbor 169.254.128.133 route-map TNS_OUT out
+   neighbor 172.17.5.92 remote-as 30624
+   neighbor 172.17.5.92 shutdown
+   neighbor 172.17.5.92 local-as 64955 no-prepend replace-as
+   neighbor 172.17.5.92 description CME-B-GLINK-1405-DR
+   neighbor 172.17.5.92 timers 10 30
+   neighbor 172.17.5.92 route-map GLINK_B_1405_IN in
+   neighbor 172.17.5.92 route-map GLINK_B_1405_OUT out
+   network 10.248.55.0/27
+   network 172.17.16.96/27
+   network 172.17.26.192/26
+   network 172.17.88.0/26
+   network 172.17.124.0/24
+   network 172.29.51.16/28
+   network 172.30.72.192/29
+!
+router multicast
+   ipv4
+      routing
+!
+router ospf 1
+   router-id 10.20.0.2
+   auto-cost reference-bandwidth 10000
+   passive-interface default
+   no passive-interface Ethernet58/1
+   no passive-interface Vlan400
+   no passive-interface Vlan470
+   redistribute bgp route-map BGP_TO_OSPF
+   network 10.20.0.2/32 area 0.0.0.20
+   network 10.20.0.5/32 area 0.0.0.20
+   network 10.20.1.0/24 area 0.0.0.20
+   network 10.20.48.0/24 area 0.0.0.20
+   network 10.20.70.0/24 area 0.0.0.20
+   network 10.20.71.0/24 area 0.0.0.20
+   network 10.20.151.0/24 area 0.0.0.20
+   network 10.20.154.0/24 area 0.0.0.20
+   network 10.20.155.0/24 area 0.0.0.20
+   network 10.20.156.0/24 area 0.0.0.20
+   network 10.20.157.0/24 area 0.0.0.20
+   network 10.20.158.0/24 area 0.0.0.20
+   network 10.20.161.0/24 area 0.0.0.20
+   network 10.20.165.0/24 area 0.0.0.20
+   network 10.20.170.0/24 area 0.0.0.0
+   network 10.20.208.0/22 area 0.0.0.20
+   network 10.20.212.0/24 area 0.0.0.20
+   network 10.254.254.120/31 area 0.0.0.0
+   network 172.17.26.192/26 area 0.0.0.20
+   max-lsa 12000
+!
+router pim sparse-mode
+   ipv4
+      rp address 10.3.0.10 override
+      rp address 10.20.0.5 224.0.1.129/32 override
+      rp address 10.20.0.5 239.20.0.0/16 override
+      rp address 10.20.0.5 239.255.255.250/32 override
+      rp address 66.54.251.236 access-list RPACL-CME-Glink1405B-DR
+      rp address 69.50.112.254 224.0.25.0/24 override
+      rp address 69.50.112.254 224.0.28.0/24 override
+      rp address 69.50.112.254 224.0.28.1/32 override
+      rp address 69.50.112.254 224.0.28.84/32 override
+      rp address 69.50.112.254 224.0.28.85/32 override
+      rp address 69.50.112.254 233.72.75.128/25 override
+      rp address 69.50.112.254 233.158.8.0/25 override
+      rp address 69.50.112.254 233.158.8.7/32 override
+      rp address 69.50.112.254 233.158.8.49/32 override
+      rp address 69.50.112.254 233.158.8.91/32 override
+      rp address 69.50.112.254 233.158.8.128/25 override
+      rp address 172.29.203.5 239.221.3.0/24 override
+      rp address 172.29.203.5 239.229.1.5/32 override
+      rp address 172.29.216.1 239.221.16.0/24 override
+      rp address 205.209.215.254 224.0.26.0/24 override
+      rp address 205.209.215.254 224.0.31.0/24 override
+      rp address 205.209.215.254 224.0.33.0/24 override
+      rp address 205.209.215.254 233.72.75.0/26 override
+      rp address 205.209.215.254 233.119.160.0/26 override
+      anycast-rp 10.20.0.5 10.20.0.2
+      anycast-rp 10.20.0.5 10.20.0.3
+!
+end
+cal410#exit
+Connection to cal410 closed.
+
+================================
+Ended:      2026-06-05 15:41:54
+Duration:   17s

@@ -1,0 +1,13 @@
+---
+anta_inventory:
+  hosts:
+  - host: 10.80.28.124
+    name: smv123
+    tags: ['fabric', 'leaf']
+  # networks:
+  # - network: '192.168.110.0/24'
+  #   tags: ['fabric', 'leaf']
+  # ranges:
+  # - start: 10.0.0.9
+  #   end: 10.0.0.11
+  #   tags: ['fabric', 'l2leaf']
